@@ -3,10 +3,10 @@
 // scripts/publish-web.sh replaces VERSION with the commit it publishes. The page (index.html) is fetched from
 // the network first, so a new version is picked up whenever there is a connection; everything else is stamped
 // with ?v=VERSION and served from the cache. A new version installs alongside and the old cache is dropped.
-// sets.bin (about 6 MB) is fetched whole in the background once the rest is cached; until then built-in sets
+// sets.bin (about 0.4 MB) is fetched whole in the background once the rest is cached; until then built-in sets
 // come from the network with range requests, and afterwards the cached copy answers those ranges itself.
 
-const VERSION = '4437798';
+const VERSION = '2d4a958';
 const CACHE = `hwcpy-${VERSION}`;
 const v = `?v=${VERSION}`;
 const FILES = [

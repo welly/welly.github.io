@@ -151,8 +151,18 @@ const catalogReady = fetch(`sets/catalog.json${v}`)
       for (const g of cat.groups) g.sets.sort(byName);
     }
     catalog = c;
+    dropMissingSets();
     return c;
   });
+
+/// Takes built-in sets that this version no longer has out of Recent. (The sets were replaced in December 2026.)
+function dropMissingSets() {
+  const kept = library.filter((e) => !e.source.startsWith('builtin:') || findBuiltIn(e.source.slice(8)));
+  if (kept.length === library.length) return;
+  library = kept;
+  saveLibrary();
+  toast('HW CPY has new practice sets. The old ones have been taken out of Recent.');
+}
 
 let wholeBlob = null; // sets.bin, when the server doesn't do range requests
 /// A built-in set's text: its bytes from sets.bin (a range request where the server allows it), inflated.
@@ -252,7 +262,7 @@ function renderBuiltIn() {
     });
     return d;
   };
-  const section = (title, kind) => [
+  const section = (title, kind) => !catalog.categories.some((c) => c.section === kind) ? [] : [
     el('div', { class: 'section-title' }, title),
     el('div', { class: 'list' }, catalog.categories.filter((c) => c.section === kind).map((cat) => {
       const count = cat.sets.length + cat.groups.reduce((n, g) => n + g.sets.length, 0);
@@ -1084,15 +1094,9 @@ function renderSettings() {
   form.scrollTop = scroll;
 }
 
-/// About and licences, from the template in index.html, with the sets' source commit from the catalogue.
+/// About and licences, from the template in index.html.
 function credits() {
-  const node = $('creditsTemplate').content.firstElementChild.cloneNode(true);
-  const [hash, date] = (catalog?.commit ?? '').split(' ');
-  if (hash && catalog?.source) {
-    node.querySelector('[data-source]').href = `${catalog.source}/tree/${hash}`;
-    node.querySelector('[data-commit-id]').textContent = `${hash.slice(0, 7)}${date ? ` (${date})` : ''}`;
-  }
-  return node;
+  return $('creditsTemplate').content.firstElementChild.cloneNode(true);
 }
 
 function renderAbbreviations() {
@@ -1177,4 +1181,5 @@ engineReady.then((e) => { engine = e; })
 render();
 // Reopen the set that was open, paused, where it was left.
 const lastOpen = store.get('open', null);
-if (lastOpen && entry(lastOpen)) openEntry(lastOpen);
+// After the catalogue, as the set may no longer be built in.
+if (lastOpen) catalogReady.catch(() => { }).then(() => { if (!current && entry(lastOpen)) openEntry(lastOpen); });

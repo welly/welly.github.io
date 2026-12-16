@@ -30,10 +30,10 @@ const SUMMARIES = {
 const DEFAULTS = {
   kind: 'ragchew', myCall: '', myName: '', myQTH: '', includeMe: 'sometimes', wpm: 20, farnsworth: false, effectiveWPM: 12,
   sending: 'computer', tone: 650, noise: 'off', qrn: false, qrm: false, qsb: false, contacts: 5,
-  sameTone: false,
+  sameTone: false, varySpeed: false,
 };
 /// Settings that change the QSO being heard (re-rendered with the same seed); the rest apply to the next.
-const RECEIVER = ['wpm', 'farnsworth', 'effectiveWPM', 'tone', 'sameTone', 'noise', 'qrn', 'qrm', 'qsb'];
+const RECEIVER = ['wpm', 'farnsworth', 'effectiveWPM', 'varySpeed', 'tone', 'sameTone', 'noise', 'qrn', 'qrm', 'qsb'];
 
 function load(key, fallback) {
   try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
@@ -65,8 +65,8 @@ const KIND_VALUES = KINDS.flatMap(([, kinds]) => kinds.map(([value]) => value));
 const TEXT_PARAMS = { always: 'always', afterEachOver: 'after', hidden: 'off' };
 const NUMBERS = { wpm: ['wpm', 5, 50], tone: ['tone', 300, 1000], contacts: ['n', 1, 20] };
 const CHOICES = { sending: ['ops', ['mixed', 'computer', 'expert', 'good', 'average', 'beginner']], noise: ['noise', ['off', 'low', 'medium', 'high']] };
-const SWITCHES = { qrn: 'qrn', qrm: 'qrm', qsb: 'qsb', sameTone: 'onetone' };
-const ADDRESS_KEYS = ['kind', 'wpm', 'fw', 'tone', 'n', 'ops', 'noise', 'qrn', 'qrm', 'qsb', 'onetone', 'text', 'qso'];
+const SWITCHES = { qrn: 'qrn', qrm: 'qrm', qsb: 'qsb', sameTone: 'onetone', varySpeed: 'vary' };
+const ADDRESS_KEYS = ['kind', 'wpm', 'fw', 'tone', 'n', 'ops', 'noise', 'qrn', 'qrm', 'qsb', 'onetone', 'vary', 'text', 'qso'];
 let sharedQSO = null; // { seed, date, generator } from a QSO link, loaded once the page is ready
 
 function readAddress() {

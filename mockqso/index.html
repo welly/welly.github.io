@@ -326,6 +326,8 @@
         <div class="field sub"><label class="label" for="effectiveWPM">Overall speed</label>
           <span class="value"><input type="number" id="effectiveWPM" min="3" max="49" step="1" inputmode="numeric"> WPM</span>
           <span class="stepper"><button type="button" data-for="effectiveWPM" data-step="-1" aria-label="Slower overall">−</button><button type="button" data-for="effectiveWPM" data-step="1" aria-label="Faster overall">+</button></span></div>
+        <div class="field"><label class="label" for="varySpeed">Vary speed between stations<small>Off, every station sends at your speed</small></label>
+          <span class="switch"><input type="checkbox" id="varySpeed"><span></span></span></div>
       </div>
 
       <div class="section-title">QSOs</div>
@@ -389,6 +391,7 @@
         <div class="group">
         <ul>
           <li><strong>Farnsworth spacing</strong> sends each character at your Speed but leaves longer gaps between them, so the overall rate is the Overall speed. A good way to copy faster characters before you can keep up with them.</li>
+          <li><strong>Vary speed between stations</strong> gives each station its own speed, up to about 20% either side of yours, as on the bands. Off, they all send at exactly your speed.</li>
           <li><strong>Static (QRN)</strong> adds crashes from lightning, <strong>Other stations (QRM)</strong> puts other signals and tuning nearby, and <strong>Fading (QSB)</strong> makes signals rise and fall.</li>
           <li><strong>All stations on this tone</strong> puts every station on your Tone, as when you tune each one in to your sidetone; otherwise each is on its own pitch, as they'd be on the band.</li>
           <li><strong>Number of contacts</strong>: in activations, pile-ups and contests, how many separate contacts the station on frequency makes, one after another, before signing off. At 1 you hear a single exchange; raise it for a longer session. Ragchews and short QSOs are always one contact.</li>
@@ -421,6 +424,6 @@
   <footer class="site">Mock QSO · <a href="https://g3ajm.radio/">G3AJM</a> · 73</footer>
 </section>
 
-<script type="module" src="app.js?v=1713a3f"></script>
+<script type="module" src="app.js?v=efd5eeb"></script>
 </body>
 </html>

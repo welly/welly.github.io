@@ -308,20 +308,25 @@ async function newQSO() {
   await load_(seed, 0, true, true);
 }
 
-/// Renders `seed` with the current settings and loads it, at `at` seconds (scaled if the length changed).
+let stale = false; // a setting changed while rendering, so what is being rendered is already out of date
+
+/// Renders `seed` with the current settings and loads it, at `at` seconds (scaled if the length changed), or
+/// where the playhead is if `at` is null. The sound and its letter timings are only ever swapped together.
 async function load_(s, at, autoplay, counted = false) {
   busy = true;
   setStatus('');
   update();
   try {
-    const { info, samples } = await render(s);
+    let result;
+    do { stale = false; result = await render(s); } while (stale); // again with the latest settings
+    const { info, samples } = result;
     if (s !== seed) return; // a newer QSO was asked for meanwhile
-    const previous = duration();
+    const previous = duration(), from = at ?? offset;
     qso = info;
     buffer = audio ? audio.createBuffer(1, samples.length, info.sampleRate)
       : new AudioBuffer({ length: samples.length, sampleRate: info.sampleRate, numberOfChannels: 1 });
     buffer.copyToChannel(samples, 0);
-    offset = previous > 0 ? Math.min(at * info.duration / previous, info.duration) : 0;
+    offset = previous > 0 ? Math.min(from * info.duration / previous, info.duration) : 0;
     buildOvers();
     if (DEBUG) setStatus(`Seed ${info.seed} · rendered in ${(info.renderMillis / 1000).toFixed(2)} s · output latency ${Math.round(latency() * 1000)} ms`);
     if (counted) trackRender(info.renderMillis);
@@ -337,11 +342,13 @@ async function load_(s, at, autoplay, counted = false) {
 
 /// A receiver setting changed: render the same QSO again and carry on from the same place.
 async function rerender() {
+  // Already rendering: have it start again with this change too. Two renders at once would leave the first one's
+  // sound playing against the second one's timings, and the highlight out of step.
+  if (busy) { stale = true; return; }
   if (!qso) return;
   const wasPlaying = isPlaying();
-  const at = heardTime();
   pause();
-  await load_(seed, at, wasPlaying);
+  await load_(seed, null, wasPlaying);
 }
 
 function previousOver() {
